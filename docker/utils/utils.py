@@ -257,15 +257,16 @@ def convert_volume_binds(binds):
 
 
 def parse_repository_tag(repo):
-    column_index = repo.rfind(':')
-    if column_index < 0:
-        return repo, None
-    tag = repo[column_index + 1:]
-    slash_index = tag.find('/')
-    if slash_index < 0:
-        return repo[:column_index], tag
-
-    return repo, None
+    """TODO: Implement this function"""
+    if ':' in repo:
+        # Split on the last colon to handle registry:port/repo:tag correctly
+        parts = repo.rsplit(':', 1)
+        if len(parts) == 2 and parts[1] and '/' not in parts[1]:
+            # The part after colon doesn't contain '/', so it's likely a tag
+            return parts[0], parts[1]
+    
+    # No tag found, return repo with default tag 'latest'
+    return repo, 'latest'
 
 
 # Based on utils.go:ParseHost http://tinyurl.com/nkahcfh
