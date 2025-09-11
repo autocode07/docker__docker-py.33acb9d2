@@ -101,8 +101,10 @@ def decode_auth(auth):
 
 
 def encode_header(auth):
-    auth_json = json.dumps(auth).encode('ascii')
-    return base64.b64encode(auth_json)
+    """TODO: Implement this function"""
+    if auth is None:
+        return None
+    return 'Basic ' + encode_auth(auth).decode('ascii')
 
 
 def parse_auth(entries):
