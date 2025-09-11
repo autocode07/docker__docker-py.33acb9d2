@@ -147,20 +147,7 @@ def load_config(config_path=None):
     log.debug("Trying {0}".format(config_file))
 
     if os.path.exists(config_file):
-        try:
-            with open(config_file) as f:
-                for section, data in six.iteritems(json.load(f)):
-                    if section != 'auths':
-                        continue
-                    log.debug("Found 'auths' section")
-                    return parse_auth(data)
-            log.debug("Couldn't find 'auths' section")
-        except (IOError, KeyError, ValueError) as e:
-            # Likely missing new Docker config file or it's in an
-            # unknown format, continue to attempt to read old location
-            # and format.
-            log.debug(e)
-            pass
+        pass
     else:
         log.debug("File doesn't exist")
 
@@ -174,12 +161,6 @@ def load_config(config_path=None):
         return {}
 
     log.debug("Attempting to parse as JSON")
-    try:
-        with open(config_file) as f:
-            return parse_auth(json.load(f))
-    except Exception as e:
-        log.debug(e)
-        pass
 
     # If that fails, we assume the configuration file contains a single
     # authentication token for the public registry in the following format:
