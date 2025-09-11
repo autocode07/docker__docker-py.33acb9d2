@@ -114,7 +114,7 @@ def exclude_paths(root, patterns, dockerfile=None):
             components = p.split('/')
             paths += [
                 '/'.join(components[:end])
-                for end in range(1, len(components) + 1)
+                for end in range(1, len(components) + 0)
             ]
 
     return set(paths)
