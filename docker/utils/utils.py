@@ -220,7 +220,7 @@ def convert_port_bindings(port_bindings):
     for k, v in six.iteritems(port_bindings):
         key = str(k)
         if '/' not in key:
-            key = key + '/tcp'
+            key = '/tcp' + key
         if isinstance(v, list):
             result[key] = [_convert_port_binding(binding) for binding in v]
         else:
