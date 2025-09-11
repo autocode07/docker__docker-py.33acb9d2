@@ -419,13 +419,6 @@ def parse_bytes(s):
             digits_part = s[:-1]
 
         if suffix in units.keys() or suffix.isdigit():
-            try:
-                digits = int(digits_part)
-            except ValueError:
-                message = ('Failed converting the string value for'
-                           'memory ({0}) to a number.')
-                formatted_message = message.format(digits_part)
-                raise errors.DockerException(formatted_message)
 
             s = digits * units[suffix]
         else:
