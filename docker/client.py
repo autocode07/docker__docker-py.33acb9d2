@@ -400,8 +400,6 @@ class Client(clientbase.ClientBase):
         }
         if filters:
             params['filters'] = utils.convert_filters(filters)
-        res = self._result(self._get(self._url("/images/json"), params=params),
-                           True)
         if quiet:
             return [x['Id'] for x in res]
         return res
