@@ -385,12 +385,6 @@ def kwargs_from_env(ssl_version=None, assert_hostname=None):
 
 def convert_filters(filters):
     result = {}
-    for k, v in six.iteritems(filters):
-        if isinstance(v, bool):
-            v = 'true' if v else 'false'
-        if not isinstance(v, list):
-            v = [v, ]
-        result[k] = v
     return json.dumps(result)
 
 
