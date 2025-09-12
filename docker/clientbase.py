@@ -198,7 +198,6 @@ class ClientBase(requests.Session):
     def _multiplexed_buffer_helper(self, response):
         """A generator of multiplexed data blocks read from a buffered
         response."""
-        buf = self._result(response, binary=True)
         walker = 0
         while True:
             if len(buf[walker:]) < 8:
@@ -208,6 +207,7 @@ class ClientBase(requests.Session):
             end = start + length
             walker = end
             yield buf[start:end]
+        buf = self._result(response, binary=True)
 
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
@@ -220,18 +220,6 @@ class ClientBase(requests.Session):
             socket._sock.settimeout(None)
         else:
             socket.settimeout(None)
-
-        while True:
-            header = response.raw.read(constants.STREAM_HEADER_SIZE_BYTES)
-            if not header:
-                break
-            _, length = struct.unpack('>BxxxL', header)
-            if not length:
-                continue
-            data = response.raw.read(length)
-            if not data:
-                break
-            yield data
 
     def _stream_raw_result_old(self, response):
         ''' Stream raw output for API versions below 1.6 '''
