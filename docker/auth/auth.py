@@ -88,8 +88,16 @@ def convert_to_hostname(url):
 
 
 def encode_auth(auth_info):
-    return base64.b64encode(auth_info.get('username', '') + b':' +
-                            auth_info.get('password', ''))
+    """TODO: Implement this function"""
+    if isinstance(auth_info, dict):
+        username = auth_info.get('username', '')
+        password = auth_info.get('password', '')
+    else:
+        # If it's not a dict, assume it's already in username:password format
+        return base64.b64encode(auth_info.encode('utf-8')).decode('ascii')
+    
+    auth_str = '{0}:{1}'.format(username, password)
+    return base64.b64encode(auth_str.encode('utf-8')).decode('ascii')
 
 
 def decode_auth(auth):
@@ -101,8 +109,10 @@ def decode_auth(auth):
 
 
 def encode_header(auth):
-    auth_json = json.dumps(auth).encode('ascii')
-    return base64.b64encode(auth_json)
+    """TODO: Implement this function"""
+    if auth is None:
+        return None
+    return 'Basic ' + encode_auth(auth).decode('ascii')
 
 
 def parse_auth(entries):
