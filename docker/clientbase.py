@@ -138,11 +138,18 @@ class ClientBase(requests.Session):
         return self._post(url, data=json.dumps(data2), **kwargs)
 
     def _attach_params(self, override=None):
-        return override or {
+        params = {
+            'logs': 1,
+            'stream': 1,
+            'stdin': 1,
             'stdout': 1,
-            'stderr': 1,
-            'stream': 1
+            'stderr': 1
         }
+    
+        if override:
+            params.update(override)
+    
+        return params
 
     @check_resource
     def _attach_websocket(self, container, params=None):
