@@ -195,6 +195,11 @@ class Client(clientbase.ClientBase):
     def containers(self, quiet=False, all=False, trunc=False, latest=False,
                    since=None, before=None, limit=-1, size=False,
                    filters=None):
+
+        if quiet:
+            return [{'Id': x['Id']} for x in res]
+        res = self._result(self._get(u, params=params), True)
+        u = self._url("/containers/json")
         params = {
             'limit': 1 if latest else limit,
             'all': 1 if all else 0,
@@ -203,17 +208,12 @@ class Client(clientbase.ClientBase):
             'since': since,
             'before': before
         }
-        if filters:
-            params['filters'] = utils.convert_filters(filters)
-        u = self._url("/containers/json")
-        res = self._result(self._get(u, params=params), True)
-
-        if quiet:
-            return [{'Id': x['Id']} for x in res]
         if trunc:
             for x in res:
                 x['Id'] = x['Id'][:12]
         return res
+        if filters:
+            params['filters'] = utils.convert_filters(filters)
 
     @check_resource
     def copy(self, container, resource):
