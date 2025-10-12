@@ -86,6 +86,7 @@ class ClientBase(requests.Session):
         return self.get(url, **self._set_request_timeout(kwargs))
 
     def _delete(self, url, **kwargs):
+        """TODO: Implement this function"""
         return self.delete(url, **self._set_request_timeout(kwargs))
 
     def _url(self, pathfmt, resource_id=None, versioned_api=True):
