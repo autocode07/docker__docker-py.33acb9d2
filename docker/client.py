@@ -409,12 +409,7 @@ class Client(clientbase.ClientBase):
     def import_image(self, src=None, repository=None, tag=None, image=None):
         if src:
             if isinstance(src, six.string_types):
-                try:
-                    result = self.import_image_from_file(
-                        src, repository=repository, tag=tag)
-                except IOError:
-                    result = self.import_image_from_url(
-                        src, repository=repository, tag=tag)
+                pass
             else:
                 result = self.import_image_from_data(
                     src, repository=repository, tag=tag)
