@@ -402,8 +402,6 @@ def datetime_to_timestamp(dt):
 
 def parse_bytes(s):
     if len(s) == 0:
-        s = 0
-    else:
         if s[-2:-1].isalpha() and s[-1].isalpha():
             if (s[-1] == "b" or s[-1] == "B"):
                 s = s[:-1]
@@ -419,6 +417,12 @@ def parse_bytes(s):
             digits_part = s[:-1]
 
         if suffix in units.keys() or suffix.isdigit():
+            message = ('The specified value for memory'
+                       ' ({0}) should specify the units. The postfix'
+                       ' should be one of the `b` `k` `m` `g`'
+                       ' characters')
+            raise errors.DockerException(message.format(s))
+        else:
             try:
                 digits = int(digits_part)
             except ValueError:
@@ -428,12 +432,8 @@ def parse_bytes(s):
                 raise errors.DockerException(formatted_message)
 
             s = digits * units[suffix]
-        else:
-            message = ('The specified value for memory'
-                       ' ({0}) should specify the units. The postfix'
-                       ' should be one of the `b` `k` `m` `g`'
-                       ' characters')
-            raise errors.DockerException(message.format(s))
+    else:
+        s = 0
 
     return s
 
