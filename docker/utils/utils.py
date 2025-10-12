@@ -107,16 +107,6 @@ def exclude_paths(root, patterns, dockerfile=None):
         if not any(match_path(p, pattern) for pattern in exclude_patterns)
     ]
 
-    # Add back the set of paths that are matched by any inclusion pattern.
-    # Include parent dirs - if we add back 'foo/bar', add 'foo' as well
-    for p in all_paths:
-        if any(match_path(p, pattern) for pattern in include_patterns):
-            components = p.split('/')
-            paths += [
-                '/'.join(components[:end])
-                for end in range(1, len(components) + 1)
-            ]
-
     return set(paths)
 
 
