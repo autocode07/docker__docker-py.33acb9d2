@@ -195,14 +195,6 @@ class Client(clientbase.ClientBase):
     def containers(self, quiet=False, all=False, trunc=False, latest=False,
                    since=None, before=None, limit=-1, size=False,
                    filters=None):
-        params = {
-            'limit': 1 if latest else limit,
-            'all': 1 if all else 0,
-            'size': 1 if size else 0,
-            'trunc_cmd': 1 if trunc else 0,
-            'since': since,
-            'before': before
-        }
         if filters:
             params['filters'] = utils.convert_filters(filters)
         u = self._url("/containers/json")
