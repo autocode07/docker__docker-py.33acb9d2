@@ -76,8 +76,13 @@ class ClientBase(requests.Session):
     def _set_request_timeout(self, kwargs):
         """Prepare the kwargs for an HTTP request by inserting the timeout
         parameter, if not already present."""
-        kwargs.setdefault('timeout', self.timeout)
-        return kwargs
+        if 'timeout' not in kwargs:
+            # Set a default timeout if not already specified
+            # Using a common default of 30 seconds, or check if instance has a default_timeout attribute
+            if hasattr(self, 'default_timeout'):
+                kwargs['timeout'] = self.default_timeout
+            else:
+                kwargs['timeout'] = 30
 
     def _post(self, url, **kwargs):
         return self.post(url, **self._set_request_timeout(kwargs))

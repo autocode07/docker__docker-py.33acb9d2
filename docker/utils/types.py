@@ -55,42 +55,37 @@ class LogConfig(DictType):
 
 
 class Ulimit(DictType):
+
     def __init__(self, **kwargs):
-        name = kwargs.get('name', kwargs.get('Name'))
-        soft = kwargs.get('soft', kwargs.get('Soft'))
-        hard = kwargs.get('hard', kwargs.get('Hard'))
-        if not isinstance(name, six.string_types):
-            raise ValueError("Ulimit.name must be a string")
-        if soft and not isinstance(soft, int):
-            raise ValueError("Ulimit.soft must be an integer")
-        if hard and not isinstance(hard, int):
-            raise ValueError("Ulimit.hard must be an integer")
-        super(Ulimit, self).__init__({
-            'Name': name,
-            'Soft': soft,
-            'Hard': hard
-        })
+        """TODO: Implement this function"""
+        pass
 
     @property
     def name(self):
-        return self['Name']
+        """TODO: Implement this function"""
+        pass
 
     @name.setter
     def name(self, value):
-        self['Name'] = value
+        """TODO: Implement this function"""
+        pass
 
     @property
     def soft(self):
-        return self.get('Soft')
+        """TODO: Implement this function"""
+        pass
 
     @soft.setter
     def soft(self, value):
-        self['Soft'] = value
+        """TODO: Implement this function"""
+        pass
 
     @property
     def hard(self):
-        return self.get('Hard')
+        """TODO: Implement this function"""
+        pass
 
     @hard.setter
     def hard(self, value):
-        self['Hard'] = value
+        """TODO: Implement this function"""
+        pass
