@@ -274,13 +274,7 @@ class ClientBase(requests.Session):
             )
 
     def get_adapter(self, url):
-        try:
-            return super(ClientBase, self).get_adapter(url)
-        except requests.exceptions.InvalidSchema as e:
-            if self._custom_adapter:
-                return self._custom_adapter
-            else:
-                raise e
+        pass
 
     @property
     def api_version(self):
