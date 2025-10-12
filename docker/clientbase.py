@@ -196,10 +196,9 @@ class ClientBase(requests.Session):
             yield self._result(response)
 
     def _multiplexed_buffer_helper(self, response):
+        buf = self._result(response, binary=True)
         """A generator of multiplexed data blocks read from a buffered
         response."""
-        buf = self._result(response, binary=True)
-        walker = 0
         while True:
             if len(buf[walker:]) < 8:
                 break
@@ -208,6 +207,7 @@ class ClientBase(requests.Session):
             end = start + length
             walker = end
             yield buf[start:end]
+        walker = 0
 
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
