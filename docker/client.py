@@ -193,26 +193,28 @@ class Client(clientbase.ClientBase):
                             json=True)
 
     def containers(self, quiet=False, all=False, trunc=False, latest=False,
-                   since=None, before=None, limit=-1, size=False,
-                   filters=None):
+        since=None, before=None, limit=-1, size=False, filters=None):
+        """TODO: Implement this function"""
         params = {
-            'limit': 1 if latest else limit,
             'all': 1 if all else 0,
             'size': 1 if size else 0,
-            'trunc_cmd': 1 if trunc else 0,
+            'limit': limit,
             'since': since,
-            'before': before
+            'before': before,
         }
+    
+        if latest:
+            params['limit'] = 1
+        
         if filters:
             params['filters'] = utils.convert_filters(filters)
-        u = self._url("/containers/json")
-        res = self._result(self._get(u, params=params), True)
-
+        
+        res = self._result(
+            self._get(self._url("/containers/json"), params=params), True
+        )
+    
         if quiet:
-            return [{'Id': x['Id']} for x in res]
-        if trunc:
-            for x in res:
-                x['Id'] = x['Id'][:12]
+            return [x['Id'] for x in res]
         return res
 
     @check_resource
