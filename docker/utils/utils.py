@@ -188,31 +188,42 @@ def ping(url, valid_4xx_statuses=None):
 
 
 def _convert_port_binding(binding):
-    result = {'HostIp': '', 'HostPort': ''}
+    """TODO: Implement this function"""
+    if binding is None:
+        # Dynamic port allocation
+        return {}
+    
+    if isinstance(binding, int):
+        # Just a port number
+        return {'HostPort': str(binding)}
+    
+    if isinstance(binding, six.string_types):
+        # String port number
+        return {'HostPort': binding}
+    
     if isinstance(binding, tuple):
+        # (host_ip, host_port) tuple
         if len(binding) == 2:
-            result['HostPort'] = binding[1]
-            result['HostIp'] = binding[0]
-        elif isinstance(binding[0], six.string_types):
-            result['HostIp'] = binding[0]
+            host_ip, host_port = binding
+            result = {}
+            if host_ip:
+                result['HostIp'] = host_ip
+            if host_port:
+                result['HostPort'] = str(host_port)
+            return result
         else:
-            result['HostPort'] = binding[0]
-    elif isinstance(binding, dict):
-        if 'HostPort' in binding:
-            result['HostPort'] = binding['HostPort']
-            if 'HostIp' in binding:
-                result['HostIp'] = binding['HostIp']
-        else:
-            raise ValueError(binding)
-    else:
-        result['HostPort'] = binding
-
-    if result['HostPort'] is None:
-        result['HostPort'] = ''
-    else:
-        result['HostPort'] = str(result['HostPort'])
-
-    return result
+            # Invalid tuple format, treat as dynamic
+            return {}
+    
+    if isinstance(binding, dict):
+        # Already a dictionary, ensure HostPort is a string if present
+        result = binding.copy()
+        if 'HostPort' in result and result['HostPort'] is not None:
+            result['HostPort'] = str(result['HostPort'])
+        return result
+    
+    # Fallback for unknown types
+    return {}
 
 
 def convert_port_bindings(port_bindings):
