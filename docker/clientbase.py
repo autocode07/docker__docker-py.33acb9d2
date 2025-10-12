@@ -119,8 +119,6 @@ class ClientBase(requests.Session):
 
         if json:
             return response.json()
-        if binary:
-            return response.content
         return response.text
 
     def _post_json(self, url, data, **kwargs):
