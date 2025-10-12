@@ -221,18 +221,6 @@ class ClientBase(requests.Session):
         else:
             socket.settimeout(None)
 
-        while True:
-            header = response.raw.read(constants.STREAM_HEADER_SIZE_BYTES)
-            if not header:
-                break
-            _, length = struct.unpack('>BxxxL', header)
-            if not length:
-                continue
-            data = response.raw.read(length)
-            if not data:
-                break
-            yield data
-
     def _stream_raw_result_old(self, response):
         ''' Stream raw output for API versions below 1.6 '''
         self._raise_for_status(response)
