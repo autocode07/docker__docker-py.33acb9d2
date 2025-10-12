@@ -244,7 +244,7 @@ def convert_volume_binds(binds):
             if 'ro' in v:
                 mode = 'ro' if v['ro'] else 'rw'
             elif 'mode' in v:
-                mode = v['mode']
+                pass
             else:
                 mode = 'rw'
 
