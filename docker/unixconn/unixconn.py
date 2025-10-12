@@ -57,28 +57,24 @@ class UnixHTTPConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
 
 
 class UnixAdapter(requests.adapters.HTTPAdapter):
+
     def __init__(self, socket_url, timeout=60):
-        socket_path = socket_url.replace('http+unix://', '')
-        if not socket_path.startswith('/'):
-            socket_path = '/' + socket_path
-        self.socket_path = socket_path
-        self.timeout = timeout
-        self.pools = RecentlyUsedContainer(10,
-                                           dispose_func=lambda p: p.close())
+        """TODO: Implement this function"""
         super(UnixAdapter, self).__init__()
+        self.socket_url = socket_url
+        self.timeout = timeout
+        self.pools = RecentlyUsedContainer(10, dispose_func=lambda pool: pool.close())
 
     def get_connection(self, url, proxies=None):
-        with self.pools.lock:
-            pool = self.pools.get(url)
-            if pool:
-                return pool
-
-            pool = UnixHTTPConnectionPool(url,
-                                          self.socket_path,
-                                          self.timeout)
-            self.pools[url] = pool
-
-        return pool
+        """TODO: Implement this function"""
+        pool_key = (self.socket_url, self.timeout)
+        
+        if pool_key not in self.pools:
+            pool = UnixHTTPConnectionPool(url, self.socket_url, self.timeout)
+            self.pools[pool_key] = pool
+        
+        return self.pools[pool_key]
 
     def close(self):
+        """TODO: Implement this function"""
         self.pools.clear()
