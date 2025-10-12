@@ -147,20 +147,7 @@ def load_config(config_path=None):
     log.debug("Trying {0}".format(config_file))
 
     if os.path.exists(config_file):
-        try:
-            with open(config_file) as f:
-                for section, data in six.iteritems(json.load(f)):
-                    if section != 'auths':
-                        continue
-                    log.debug("Found 'auths' section")
-                    return parse_auth(data)
-            log.debug("Couldn't find 'auths' section")
-        except (IOError, KeyError, ValueError) as e:
-            # Likely missing new Docker config file or it's in an
-            # unknown format, continue to attempt to read old location
-            # and format.
-            log.debug(e)
-            pass
+        pass
     else:
         log.debug("File doesn't exist")
 
@@ -187,26 +174,6 @@ def load_config(config_path=None):
     # auth = AUTH_TOKEN
     # email = email@domain.com
     log.debug("Attempting to parse legacy auth file format")
-    try:
-        data = []
-        for line in fileinput.input(config_file):
-            data.append(line.strip().split(' = ')[1])
-        if len(data) < 2:
-            # Not enough data
-            raise errors.InvalidConfigFile(
-                'Invalid or empty configuration file!')
-
-        username, password = decode_auth(data[0])
-        conf[INDEX_NAME] = {
-            'username': username,
-            'password': password,
-            'email': data[1],
-            'serveraddress': INDEX_URL,
-        }
-        return conf
-    except Exception as e:
-        log.debug(e)
-        pass
 
     log.debug("All parsing attempts failed - returning empty config")
     return {}
