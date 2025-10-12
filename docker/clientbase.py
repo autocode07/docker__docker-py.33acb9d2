@@ -114,14 +114,8 @@ class ClientBase(requests.Session):
             raise errors.APIError(e, response, explanation=explanation)
 
     def _result(self, response, json=False, binary=False):
-        assert not (json and binary)
-        self._raise_for_status(response)
-
-        if json:
-            return response.json()
-        if binary:
-            return response.content
-        return response.text
+        """TODO: Implement this function"""
+        pass
 
     def _post_json(self, url, data, **kwargs):
         # Go <1.1 can't unserialize null to a string
