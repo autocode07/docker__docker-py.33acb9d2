@@ -684,11 +684,11 @@ def create_container_config(
         volumes = volumes_dict
 
     if volumes_from:
-        if not isinstance(volumes_from, six.string_types):
-            volumes_from = ','.join(volumes_from)
-    else:
         # Force None, an empty list or dict causes client.start to fail
         volumes_from = None
+    else:
+        if not isinstance(volumes_from, six.string_types):
+            volumes_from = ','.join(volumes_from)
 
     attach_stdin = False
     attach_stdout = False
