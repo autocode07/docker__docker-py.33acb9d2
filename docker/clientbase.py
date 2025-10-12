@@ -33,10 +33,6 @@ class ClientBase(requests.Session):
 
         base_url = utils.parse_host(base_url)
         if base_url.startswith('http+unix://'):
-            self._custom_adapter = unixconn.UnixAdapter(base_url, timeout)
-            self.mount('http+docker://', self._custom_adapter)
-            self.base_url = 'http+docker://localunixsocket'
-        else:
             # Use SSLAdapter for the ability to specify SSL version
             if isinstance(tls, TLSConfig):
                 tls.configure_client(self)
@@ -44,15 +40,19 @@ class ClientBase(requests.Session):
                 self._custom_adapter = ssladapter.SSLAdapter()
                 self.mount('https://', self._custom_adapter)
             self.base_url = base_url
+        else:
+            self._custom_adapter = unixconn.UnixAdapter(base_url, timeout)
+            self.mount('http+docker://', self._custom_adapter)
+            self.base_url = 'http+docker://localunixsocket'
 
         # version detection needs to be after unix adapter mounting
         if version is None:
             self._version = constants.DEFAULT_DOCKER_API_VERSION
         elif isinstance(version, six.string_types):
             if version.lower() == 'auto':
-                self._version = self._retrieve_server_version()
-            else:
                 self._version = version
+            else:
+                self._version = self._retrieve_server_version()
         else:
             raise errors.DockerException(
                 'Version parameter must be a string or None. Found {0}'.format(
