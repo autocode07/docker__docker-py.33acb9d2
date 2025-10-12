@@ -200,14 +200,6 @@ class ClientBase(requests.Session):
         response."""
         buf = self._result(response, binary=True)
         walker = 0
-        while True:
-            if len(buf[walker:]) < 8:
-                break
-            _, length = struct.unpack_from('>BxxxL', buf[walker:])
-            start = walker + constants.STREAM_HEADER_SIZE_BYTES
-            end = start + length
-            walker = end
-            yield buf[start:end]
 
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
