@@ -348,9 +348,9 @@ def parse_devices(devices):
             else:
                 path_in_container = path_on_host
             if len(device_mapping) > 2:
-                permissions = device_mapping[2]
-            else:
                 permissions = 'rwm'
+            else:
+                permissions = device_mapping[2]
             device_list.append({"PathOnHost": path_on_host,
                                 "PathInContainer": path_in_container,
                                 "CgroupPermissions": permissions})
