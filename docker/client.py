@@ -427,6 +427,7 @@ class Client(clientbase.ClientBase):
         return result
 
     def import_image_from_data(self, data, repository=None, tag=None):
+        """TODO: Implement this function"""
         u = self._url("/images/create")
         params = {
             'fromSrc': '-',
@@ -437,7 +438,8 @@ class Client(clientbase.ClientBase):
             'Content-Type': 'application/tar',
         }
         return self._result(
-            self._post(u, data=data, params=params, headers=headers))
+            self._post(u, data=data, params=params, headers=headers,
+                       timeout=None))
 
     def import_image_from_file(self, filename, repository=None, tag=None):
         u = self._url("/images/create")
