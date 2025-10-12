@@ -89,35 +89,34 @@ def exclude_paths(root, patterns, dockerfile=None):
 
     All paths returned are relative to the root.
     """
-    if dockerfile is None:
-        dockerfile = 'Dockerfile'
-
-    exceptions = [p for p in patterns if p.startswith('!')]
-
-    include_patterns = [p[1:] for p in exceptions]
-    include_patterns += [dockerfile, '.dockerignore']
-
-    exclude_patterns = list(set(patterns) - set(exceptions))
-
     all_paths = get_paths(root)
-
-    # Remove all paths that are matched by any exclusion pattern
-    paths = [
-        p for p in all_paths
-        if not any(match_path(p, pattern) for pattern in exclude_patterns)
-    ]
-
-    # Add back the set of paths that are matched by any inclusion pattern.
-    # Include parent dirs - if we add back 'foo/bar', add 'foo' as well
-    for p in all_paths:
-        if any(match_path(p, pattern) for pattern in include_patterns):
-            components = p.split('/')
-            paths += [
-                '/'.join(components[:end])
-                for end in range(1, len(components) + 1)
-            ]
-
-    return set(paths)
+    
+    for path in all_paths:
+        # Check if this path matches any exclusion pattern
+        excluded = False
+        for pattern in patterns:
+            if match_path(path, pattern):
+                excluded = True
+                break
+        
+        # If not excluded, yield the path
+        if not excluded:
+            yield path
+    
+    # Always include the Dockerfile if specified, even if it was excluded
+    if dockerfile is not None:
+        dockerfile_path = 'Dockerfile'
+        # Check if Dockerfile was excluded but should be included
+        dockerfile_excluded = False
+        for pattern in patterns:
+            if match_path(dockerfile_path, pattern):
+                dockerfile_excluded = True
+                break
+        
+        # If Dockerfile was excluded but we have a dockerfile parameter,
+        # we should include it anyway
+        if dockerfile_excluded and dockerfile_path not in all_paths:
+            yield dockerfile_path
 
 
 def get_paths(root):
