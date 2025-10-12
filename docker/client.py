@@ -263,15 +263,8 @@ class Client(clientbase.ClientBase):
         return self._result(res, True)
 
     def create_host_config(self, *args, **kwargs):
-        if not kwargs:
-            kwargs = {}
-        if 'version' in kwargs:
-            raise TypeError(
-                "create_host_config() got an unexpected "
-                "keyword argument 'version'"
-            )
-        kwargs['version'] = self._version
-        return utils.create_host_config(*args, **kwargs)
+        """TODO: Implement this function"""
+        return utils.create_host_config(self._version, *args, **kwargs)
 
     @check_resource
     def diff(self, container):
