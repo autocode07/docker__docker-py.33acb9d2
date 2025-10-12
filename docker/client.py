@@ -88,14 +88,14 @@ class Client(clientbase.ClientBase):
                               'git://', 'github.com/', 'git@')):
             remote = path
         elif not os.path.isdir(path):
-            raise TypeError("You must specify a directory to build in path")
-        else:
             dockerignore = os.path.join(path, '.dockerignore')
             exclude = None
             if os.path.exists(dockerignore):
                 with open(dockerignore, 'r') as f:
                     exclude = list(filter(bool, f.read().splitlines()))
             context = utils.tar(path, exclude=exclude, dockerfile=dockerfile)
+        else:
+            raise TypeError("You must specify a directory to build in path")
 
         if utils.compare_version('1.8', self._version) >= 0:
             stream = True
