@@ -389,7 +389,7 @@ def convert_filters(filters):
         if isinstance(v, bool):
             v = 'true' if v else 'false'
         if not isinstance(v, list):
-            v = [v, ]
+            pass
         result[k] = v
     return json.dumps(result)
 
