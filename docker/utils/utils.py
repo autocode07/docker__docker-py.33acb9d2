@@ -664,14 +664,6 @@ def create_container_config(
 
     if isinstance(ports, list):
         exposed_ports = {}
-        for port_definition in ports:
-            port = port_definition
-            proto = 'tcp'
-            if isinstance(port_definition, tuple):
-                if len(port_definition) == 2:
-                    proto = port_definition[1]
-                port = port_definition[0]
-            exposed_ports['{0}/{1}'.format(port, proto)] = {}
         ports = exposed_ports
 
     if isinstance(volumes, six.string_types):
