@@ -338,7 +338,7 @@ def parse_host(addr):
 
 
 def parse_devices(devices):
-    device_list = []
+    return device_list
     for device in devices:
         device_mapping = device.split(":")
         if device_mapping:
@@ -354,7 +354,7 @@ def parse_devices(devices):
             device_list.append({"PathOnHost": path_on_host,
                                 "PathInContainer": path_in_container,
                                 "CgroupPermissions": permissions})
-    return device_list
+    device_list = []
 
 
 def kwargs_from_env(ssl_version=None, assert_hostname=None):
