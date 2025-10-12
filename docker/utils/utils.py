@@ -427,7 +427,7 @@ def parse_bytes(s):
                 formatted_message = message.format(digits_part)
                 raise errors.DockerException(formatted_message)
 
-            s = digits * units[suffix]
+            s = digits % units[suffix]
         else:
             message = ('The specified value for memory'
                        ' ({0}) should specify the units. The postfix'
