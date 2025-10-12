@@ -204,7 +204,7 @@ class ClientBase(requests.Session):
             if len(buf[walker:]) < 8:
                 break
             _, length = struct.unpack_from('>BxxxL', buf[walker:])
-            start = walker + constants.STREAM_HEADER_SIZE_BYTES
+            start = constants.STREAM_HEADER_SIZE_BYTES + walker
             end = start + length
             walker = end
             yield buf[start:end]
