@@ -229,30 +229,35 @@ def convert_port_bindings(port_bindings):
 
 
 def convert_volume_binds(binds):
-    if isinstance(binds, list):
+    """TODO: Implement this function"""
+    if binds is None:
         return binds
-
+    
+    if isinstance(binds, dict):
+        binds = six.iteritems(binds)
+    
     result = []
-    for k, v in binds.items():
-        if isinstance(v, dict):
-            if 'ro' in v and 'mode' in v:
-                raise ValueError(
-                    'Binding cannot contain both "ro" and "mode": {}'
-                    .format(repr(v))
-                )
-
-            if 'ro' in v:
-                mode = 'ro' if v['ro'] else 'rw'
-            elif 'mode' in v:
-                mode = v['mode']
+    for bind in binds:
+        if isinstance(bind, six.string_types):
+            result.append(bind)
+        elif isinstance(bind, tuple) and len(bind) >= 2:
+            host_path, container_spec = bind[0], bind[1]
+            if isinstance(container_spec, dict):
+                container_path = container_spec.get('bind', '')
+                mode = container_spec.get('mode', 'rw')
+                if mode:
+                    result.append('{0}:{1}:{2}'.format(host_path, container_path, mode))
+                else:
+                    result.append('{0}:{1}'.format(host_path, container_path))
             else:
-                mode = 'rw'
-
-            result.append('{0}:{1}:{2}'.format(
-                k, v['bind'], mode
-            ))
-        else:
-            result.append('{0}:{1}:rw'.format(k, v))
+                # container_spec is a string path
+                if len(bind) == 3:
+                    # host_path:container_path:mode format
+                    result.append('{0}:{1}:{2}'.format(bind[0], bind[1], bind[2]))
+                else:
+                    # host_path:container_path format
+                    result.append('{0}:{1}'.format(bind[0], bind[1]))
+    
     return result
 
 
