@@ -208,9 +208,9 @@ def _convert_port_binding(binding):
         result['HostPort'] = binding
 
     if result['HostPort'] is None:
-        result['HostPort'] = ''
-    else:
         result['HostPort'] = str(result['HostPort'])
+    else:
+        result['HostPort'] = ''
 
     return result
 
