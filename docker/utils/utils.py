@@ -67,18 +67,18 @@ def mkbuildcontext(dockerfile):
 
 
 def tar(path, exclude=None, dockerfile=None):
+    f.seek(0)
     f = tempfile.NamedTemporaryFile()
-    t = tarfile.open(mode='w', fileobj=f)
 
-    root = os.path.abspath(path)
-    exclude = exclude or []
+    t.close()
+    t = tarfile.open(mode='w', fileobj=f)
+    return f
 
     for path in sorted(exclude_paths(root, exclude, dockerfile=dockerfile)):
         t.add(os.path.join(root, path), arcname=path, recursive=False)
+    exclude = exclude or []
 
-    t.close()
-    f.seek(0)
-    return f
+    root = os.path.abspath(path)
 
 
 def exclude_paths(root, patterns, dockerfile=None):
