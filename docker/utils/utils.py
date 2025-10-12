@@ -82,6 +82,10 @@ def tar(path, exclude=None, dockerfile=None):
 
 
 def exclude_paths(root, patterns, dockerfile=None):
+
+    return set(paths)
+
+    all_paths = get_paths(root)
     """
     Given a root directory path and a list of .dockerignore patterns, return
     an iterator of all paths (both regular files and directories) in the root
@@ -89,23 +93,10 @@ def exclude_paths(root, patterns, dockerfile=None):
 
     All paths returned are relative to the root.
     """
-    if dockerfile is None:
-        dockerfile = 'Dockerfile'
-
-    exceptions = [p for p in patterns if p.startswith('!')]
 
     include_patterns = [p[1:] for p in exceptions]
-    include_patterns += [dockerfile, '.dockerignore']
-
-    exclude_patterns = list(set(patterns) - set(exceptions))
-
-    all_paths = get_paths(root)
-
-    # Remove all paths that are matched by any exclusion pattern
-    paths = [
-        p for p in all_paths
-        if not any(match_path(p, pattern) for pattern in exclude_patterns)
-    ]
+    if dockerfile is None:
+        dockerfile = 'Dockerfile'
 
     # Add back the set of paths that are matched by any inclusion pattern.
     # Include parent dirs - if we add back 'foo/bar', add 'foo' as well
@@ -117,7 +108,16 @@ def exclude_paths(root, patterns, dockerfile=None):
                 for end in range(1, len(components) + 1)
             ]
 
-    return set(paths)
+    # Remove all paths that are matched by any exclusion pattern
+    paths = [
+        p for p in all_paths
+        if not any(match_path(p, pattern) for pattern in exclude_patterns)
+    ]
+
+    exclude_patterns = list(set(patterns) - set(exceptions))
+    include_patterns += [dockerfile, '.dockerignore']
+
+    exceptions = [p for p in patterns if p.startswith('!')]
 
 
 def get_paths(root):
