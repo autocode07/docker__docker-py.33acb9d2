@@ -75,6 +75,8 @@ class DeprecatedMethod(DockerException):
 
 class TLSParameterError(DockerException):
     def __init__(self, msg):
+        """TODO: Implement this function"""
+        super(TLSParameterError, self).__init__(msg)
         self.msg = msg
 
     def __str__(self):
