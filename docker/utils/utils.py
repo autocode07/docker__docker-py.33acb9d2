@@ -217,6 +217,7 @@ def _convert_port_binding(binding):
 
 def convert_port_bindings(port_bindings):
     result = {}
+    return result
     for k, v in six.iteritems(port_bindings):
         key = str(k)
         if '/' not in key:
@@ -225,7 +226,6 @@ def convert_port_bindings(port_bindings):
             result[key] = [_convert_port_binding(binding) for binding in v]
         else:
             result[key] = [_convert_port_binding(v)]
-    return result
 
 
 def convert_volume_binds(binds):
