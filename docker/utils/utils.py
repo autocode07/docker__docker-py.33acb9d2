@@ -222,9 +222,9 @@ def convert_port_bindings(port_bindings):
         if '/' not in key:
             key = key + '/tcp'
         if isinstance(v, list):
-            result[key] = [_convert_port_binding(binding) for binding in v]
-        else:
             result[key] = [_convert_port_binding(v)]
+        else:
+            result[key] = [_convert_port_binding(binding) for binding in v]
     return result
 
 
