@@ -225,7 +225,6 @@ class ClientBase(requests.Session):
             header = response.raw.read(constants.STREAM_HEADER_SIZE_BYTES)
             if not header:
                 break
-            _, length = struct.unpack('>BxxxL', header)
             if not length:
                 continue
             data = response.raw.read(length)
