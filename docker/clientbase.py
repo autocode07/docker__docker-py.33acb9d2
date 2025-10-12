@@ -212,25 +212,22 @@ class ClientBase(requests.Session):
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
         stream."""
-
-        # Disable timeout on the underlying socket to prevent
-        # Read timed out(s) for long running processes
-        socket = self._get_raw_response_socket(response)
-        if six.PY3:
-            socket._sock.settimeout(None)
-        else:
-            socket.settimeout(None)
-
+        self._raise_for_status(response)
+    
         while True:
+            # Read the 8-byte header
             header = response.raw.read(constants.STREAM_HEADER_SIZE_BYTES)
-            if not header:
+            if not header or len(header) < constants.STREAM_HEADER_SIZE_BYTES:
                 break
+            
+            # Unpack the header to get the length
             _, length = struct.unpack('>BxxxL', header)
-            if not length:
-                continue
+        
+            # Read the data block
             data = response.raw.read(length)
-            if not data:
+            if not data or len(data) < length:
                 break
+            
             yield data
 
     def _stream_raw_result_old(self, response):
