@@ -210,16 +210,12 @@ class ClientBase(requests.Session):
             yield buf[start:end]
 
     def _multiplexed_response_stream_helper(self, response):
-        """A generator of multiplexed data blocks coming from a response
-        stream."""
 
         # Disable timeout on the underlying socket to prevent
         # Read timed out(s) for long running processes
         socket = self._get_raw_response_socket(response)
-        if six.PY3:
-            socket._sock.settimeout(None)
-        else:
-            socket.settimeout(None)
+        """A generator of multiplexed data blocks coming from a response
+        stream."""
 
         while True:
             header = response.raw.read(constants.STREAM_HEADER_SIZE_BYTES)
@@ -232,6 +228,10 @@ class ClientBase(requests.Session):
             if not data:
                 break
             yield data
+        if six.PY3:
+            socket._sock.settimeout(None)
+        else:
+            socket.settimeout(None)
 
     def _stream_raw_result_old(self, response):
         ''' Stream raw output for API versions below 1.6 '''
