@@ -124,9 +124,6 @@ class ClientBase(requests.Session):
         return response.text
 
     def _post_json(self, url, data, **kwargs):
-        # Go <1.1 can't unserialize null to a string
-        # so we do this disgusting thing here.
-        data2 = {}
         if data is not None:
             for k, v in six.iteritems(data):
                 if v is not None:
@@ -134,8 +131,11 @@ class ClientBase(requests.Session):
 
         if 'headers' not in kwargs:
             kwargs['headers'] = {}
-        kwargs['headers']['Content-Type'] = 'application/json'
         return self._post(url, data=json.dumps(data2), **kwargs)
+        # Go <1.1 can't unserialize null to a string
+        # so we do this disgusting thing here.
+        data2 = {}
+        kwargs['headers']['Content-Type'] = 'application/json'
 
     def _attach_params(self, override=None):
         return override or {
