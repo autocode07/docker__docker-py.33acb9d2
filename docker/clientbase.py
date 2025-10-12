@@ -198,16 +198,29 @@ class ClientBase(requests.Session):
     def _multiplexed_buffer_helper(self, response):
         """A generator of multiplexed data blocks read from a buffered
         response."""
-        buf = self._result(response, binary=True)
-        walker = 0
-        while True:
-            if len(buf[walker:]) < 8:
+        self._raise_for_status(response)
+    
+        buf = response.content
+        i = 0
+    
+        while i < len(buf):
+            if i + constants.STREAM_HEADER_SIZE_BYTES > len(buf):
                 break
-            _, length = struct.unpack_from('>BxxxL', buf[walker:])
-            start = walker + constants.STREAM_HEADER_SIZE_BYTES
-            end = start + length
-            walker = end
-            yield buf[start:end]
+            
+            header = buf[i:i + constants.STREAM_HEADER_SIZE_BYTES]
+            _, length = struct.unpack('>BxxxL', header)
+            i += constants.STREAM_HEADER_SIZE_BYTES
+        
+            if length == 0:
+                continue
+            
+            if i + length > len(buf):
+                break
+            
+            data = buf[i:i + length]
+            i += length
+        
+            yield data
 
     def _multiplexed_response_stream_helper(self, response):
         """A generator of multiplexed data blocks coming from a response
