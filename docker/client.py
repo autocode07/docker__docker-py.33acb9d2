@@ -695,7 +695,6 @@ class Client(clientbase.ClientBase):
         params = {
             'tag': tag
         }
-        headers = {}
 
         if utils.compare_version('1.5', self._version) >= 0:
             # If we don't have any auth data so far, try reloading the config
