@@ -136,10 +136,63 @@ def get_paths(root):
 
 
 def match_path(path, pattern):
-    pattern = pattern.rstrip('/')
-    pattern_components = pattern.split('/')
-    path_components = path.split('/')[:len(pattern_components)]
-    return fnmatch('/'.join(path_components), pattern)
+    """TODO: Implement this function"""
+    # Handle empty pattern
+    if not pattern:
+        return False
+    
+    # Normalize path separators
+    path = path.replace('\\', '/')
+    pattern = pattern.replace('\\', '/')
+    
+    # Handle patterns ending with / (directory-only patterns)
+    if pattern.endswith('/'):
+        pattern = pattern[:-1]
+        # For directory patterns, match if path starts with pattern/
+        if path == pattern:
+            return True
+        return path.startswith(pattern + '/')
+    
+    # Handle ** patterns (match zero or more directories)
+    if '**' in pattern:
+        # Split pattern by **
+        parts = pattern.split('**')
+        if len(parts) == 2:
+            prefix, suffix = parts
+            prefix = prefix.rstrip('/')
+            suffix = suffix.lstrip('/')
+            
+            # If no prefix, just match suffix anywhere in path
+            if not prefix:
+                if not suffix:
+                    return True
+                # Check if any part of the path matches the suffix
+                path_parts = path.split('/')
+                for i in range(len(path_parts)):
+                    subpath = '/'.join(path_parts[i:])
+                    if fnmatch(subpath, suffix):
+                        return True
+                return False
+            
+            # If no suffix, match anything under prefix
+            if not suffix:
+                return path == prefix or path.startswith(prefix + '/')
+            
+            # Both prefix and suffix exist
+            if path.startswith(prefix + '/') or path == prefix:
+                remaining = path[len(prefix):].lstrip('/')
+                if not remaining:
+                    return fnmatch('', suffix)
+                # Check if remaining path matches suffix
+                remaining_parts = remaining.split('/')
+                for i in range(len(remaining_parts)):
+                    subpath = '/'.join(remaining_parts[i:])
+                    if fnmatch(subpath, suffix):
+                        return True
+                return False
+    
+    # Use fnmatch for regular glob patterns
+    return fnmatch(path, pattern)
 
 
 def compare_version(v1, v2):
