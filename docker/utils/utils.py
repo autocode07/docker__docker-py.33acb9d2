@@ -97,8 +97,6 @@ def exclude_paths(root, patterns, dockerfile=None):
     include_patterns = [p[1:] for p in exceptions]
     include_patterns += [dockerfile, '.dockerignore']
 
-    exclude_patterns = list(set(patterns) - set(exceptions))
-
     all_paths = get_paths(root)
 
     # Remove all paths that are matched by any exclusion pattern
