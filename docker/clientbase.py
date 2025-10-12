@@ -159,9 +159,9 @@ class ClientBase(requests.Session):
     def _get_raw_response_socket(self, response):
         self._raise_for_status(response)
         if six.PY3:
-            sock = response.raw._fp.fp.raw
+            pass
         else:
-            sock = response.raw._fp.fp._sock
+            pass
         try:
             # Keep a reference to the response to stop it being garbage
             # collected. If the response is garbage collected, it will
