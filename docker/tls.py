@@ -66,13 +66,18 @@ class TLSConfig(object):
                 )
 
     def configure_client(self, client):
-        client.ssl_version = self.ssl_version
+        """TODO: Implement this function"""
+        if self.cert is not None:
+            client.cert = self.cert
+    
         if self.verify is not None:
             client.verify = self.verify
-        if self.cert:
-            client.cert = self.cert
-        client.mount('https://', ssladapter.SSLAdapter(
-            ssl_version=self.ssl_version,
-            assert_hostname=self.assert_hostname,
-            assert_fingerprint=self.assert_fingerprint,
-        ))
+    
+        if self.ssl_version is not None:
+            client.ssl_version = self.ssl_version
+    
+        if self.assert_hostname is not None:
+            client.assert_hostname = self.assert_hostname
+    
+        if self.assert_fingerprint is not None:
+            client.assert_fingerprint = self.assert_fingerprint
