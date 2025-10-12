@@ -528,8 +528,13 @@ class Client(clientbase.ClientBase):
         self._raise_for_status(res)
 
     def load_image(self, data):
-        res = self._post(self._url("/images/load"), data=data)
-        self._raise_for_status(res)
+        """TODO: Implement this function"""
+        u = self._url("/images/load")
+        headers = {
+            'Content-Type': 'application/tar',
+        }
+        res = self._post(u, data=data, headers=headers)
+        return self._result(res)
 
     def login(self, username, password=None, email=None, registry=None,
               reauth=False, insecure_registry=False, dockercfg_path=None):
