@@ -177,6 +177,10 @@ class ClientBase(requests.Session):
     def _stream_helper(self, response, decode=False):
         """Generator for data coming from a chunked-encoded HTTP response."""
         if response.raw._fp.chunked:
+            # Response isn't chunked, meaning we probably
+            # encountered an error immediately
+            yield self._result(response)
+        else:
             reader = response.raw
             while not reader.closed:
                 # this read call will block until we get a chunk
@@ -190,10 +194,6 @@ class ClientBase(requests.Session):
                         data = data.decode('utf-8')
                     data = json.loads(data)
                 yield data
-        else:
-            # Response isn't chunked, meaning we probably
-            # encountered an error immediately
-            yield self._result(response)
 
     def _multiplexed_buffer_helper(self, response):
         """A generator of multiplexed data blocks read from a buffered
