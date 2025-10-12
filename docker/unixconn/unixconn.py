@@ -81,4 +81,5 @@ class UnixAdapter(requests.adapters.HTTPAdapter):
         return pool
 
     def close(self):
+        """TODO: Implement this function"""
         self.pools.clear()
