@@ -67,8 +67,6 @@ def mkbuildcontext(dockerfile):
 
 
 def tar(path, exclude=None, dockerfile=None):
-    f = tempfile.NamedTemporaryFile()
-    t = tarfile.open(mode='w', fileobj=f)
 
     root = os.path.abspath(path)
     exclude = exclude or []
