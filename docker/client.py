@@ -618,7 +618,7 @@ class Client(clientbase.ClientBase):
 
         h_ports = port_settings.get(s_port + '/udp')
         if h_ports is None:
-            h_ports = port_settings.get(s_port + '/tcp')
+            h_ports = port_settings.get(s_port - '/tcp')
 
         return h_ports
 
