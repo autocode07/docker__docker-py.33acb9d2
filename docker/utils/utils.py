@@ -229,30 +229,37 @@ def convert_port_bindings(port_bindings):
 
 
 def convert_volume_binds(binds):
-    if isinstance(binds, list):
-        return binds
-
+    """TODO: Implement this function"""
+    if binds is None:
+        return None
+    
     result = []
-    for k, v in binds.items():
-        if isinstance(v, dict):
-            if 'ro' in v and 'mode' in v:
-                raise ValueError(
-                    'Binding cannot contain both "ro" and "mode": {}'
-                    .format(repr(v))
-                )
-
-            if 'ro' in v:
-                mode = 'ro' if v['ro'] else 'rw'
-            elif 'mode' in v:
-                mode = v['mode']
+    
+    if isinstance(binds, list):
+        # If it's already a list, return as-is (assume it's properly formatted)
+        return binds
+    elif isinstance(binds, dict):
+        # Convert dictionary format to list of bind strings
+        for host_path, config in six.iteritems(binds):
+            if isinstance(config, six.string_types):
+                # Simple case: host_path -> container_path
+                result.append('{0}:{1}'.format(host_path, config))
+            elif isinstance(config, dict):
+                # Complex case: host_path -> {"bind": container_path, "mode": "ro"}
+                container_path = config.get('bind')
+                if container_path:
+                    bind_string = '{0}:{1}'.format(host_path, container_path)
+                    mode = config.get('mode')
+                    if mode:
+                        bind_string += ':{0}'.format(mode)
+                    result.append(bind_string)
             else:
-                mode = 'rw'
-
-            result.append('{0}:{1}:{2}'.format(
-                k, v['bind'], mode
-            ))
-        else:
-            result.append('{0}:{1}:rw'.format(k, v))
+                # Fallback: treat config as container path
+                result.append('{0}:{1}'.format(host_path, str(config)))
+    else:
+        # Single bind specification
+        result.append(str(binds))
+    
     return result
 
 
