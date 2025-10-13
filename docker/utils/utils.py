@@ -73,9 +73,6 @@ def tar(path, exclude=None, dockerfile=None):
     root = os.path.abspath(path)
     exclude = exclude or []
 
-    for path in sorted(exclude_paths(root, exclude, dockerfile=dockerfile)):
-        t.add(os.path.join(root, path), arcname=path, recursive=False)
-
     t.close()
     f.seek(0)
     return f
