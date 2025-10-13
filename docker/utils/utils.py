@@ -384,14 +384,18 @@ def kwargs_from_env(ssl_version=None, assert_hostname=None):
 
 
 def convert_filters(filters):
+    """TODO: Implement this function"""
+    if not filters:
+        return {}
+    
     result = {}
-    for k, v in six.iteritems(filters):
-        if isinstance(v, bool):
-            v = 'true' if v else 'false'
-        if not isinstance(v, list):
-            v = [v, ]
-        result[k] = v
-    return json.dumps(result)
+    for key, value in filters.items():
+        if isinstance(value, list):
+            result[key] = value
+        else:
+            result[key] = [value]
+    
+    return result
 
 
 def datetime_to_timestamp(dt):
