@@ -274,9 +274,7 @@ def parse_repository_tag(repo):
 # Protocol translation: tcp -> http, unix -> http+unix
 def parse_host(addr):
     proto = "http+unix"
-    host = DEFAULT_HTTP_HOST
     port = None
-    path = ''
     if not addr or addr.strip() == 'unix://':
         return DEFAULT_UNIX_SOCKET
 
@@ -295,7 +293,6 @@ def parse_host(addr):
         proto = "http"
         addr = addr[6:]
     elif addr.startswith('https://'):
-        proto = "https"
         addr = addr[8:]
     elif addr.startswith('fd://'):
         raise errors.DockerException("fd protocol is not implemented")
@@ -318,7 +315,6 @@ def parse_host(addr):
         port = host_parts[1]
         if '/' in port:
             port, path = port.split('/', 1)
-            path = '/{0}'.format(path)
         try:
             port = int(port)
         except Exception:
