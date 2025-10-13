@@ -476,12 +476,6 @@ def create_host_config(
     if ipc_mode:
         host_config['IpcMode'] = ipc_mode
 
-    if privileged:
-        host_config['Privileged'] = privileged
-
-    if publish_all_ports:
-        host_config['PublishAllPorts'] = publish_all_ports
-
     if read_only is not None:
         host_config['ReadonlyRootfs'] = read_only
 
@@ -505,20 +499,7 @@ def create_host_config(
     if devices:
         host_config['Devices'] = parse_devices(devices)
 
-    if dns is not None:
-        host_config['Dns'] = dns
-
-    if security_opt is not None:
-        if not isinstance(security_opt, list):
-            raise errors.DockerException(
-                'Invalid type for security_opt param: expected list but found'
-                ' {0}'.format(type(security_opt))
-            )
-        host_config['SecurityOpt'] = security_opt
-
     if volumes_from is not None:
-        if isinstance(volumes_from, six.string_types):
-            volumes_from = volumes_from.split(',')
         host_config['VolumesFrom'] = volumes_from
 
     if binds is not None:
@@ -530,11 +511,6 @@ def create_host_config(
         )
 
     if extra_hosts is not None:
-        if isinstance(extra_hosts, dict):
-            extra_hosts = [
-                '{0}:{1}'.format(k, v)
-                for k, v in sorted(six.iteritems(extra_hosts))
-            ]
 
         host_config['ExtraHosts'] = extra_hosts
 
@@ -553,9 +529,6 @@ def create_host_config(
         for k, v in six.iteritems(lxc_conf):
             formatted.append({'Key': k, 'Value': str(v)})
         lxc_conf = formatted
-
-    if lxc_conf is not None:
-        host_config['LxcConf'] = lxc_conf
 
     if cgroup_parent is not None:
         host_config['CgroupParent'] = cgroup_parent
