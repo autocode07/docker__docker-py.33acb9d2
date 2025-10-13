@@ -251,8 +251,109 @@ class Client(clientbase.ClientBase):
         )
         return self.create_container_from_config(config, name)
 
-    def create_container_config(self, *args, **kwargs):
-        return utils.create_container_config(self._version, *args, **kwargs)
+    def create_container_config(self, image, command=None, hostname=None, user=None,
+                               detach=False, stdin_open=False, tty=False,
+                               mem_limit=None, ports=None, environment=None,
+                               dns=None, volumes=None, volumes_from=None,
+                               network_disabled=False, entrypoint=None,
+                               cpu_shares=None, working_dir=None, domainname=None,
+                               memswap_limit=None, cpuset=None, host_config=None,
+                               mac_address=None, labels=None, volume_driver=None):
+    
+        config = {
+            'Image': image,
+            'Hostname': hostname,
+            'User': user,
+            'AttachStdin': not detach,
+            'AttachStdout': not detach,
+            'AttachStderr': not detach,
+            'Tty': tty,
+            'OpenStdin': stdin_open,
+            'StdinOnce': stdin_open and not detach,
+            'NetworkDisabled': network_disabled,
+        }
+    
+        if command is not None:
+            if isinstance(command, six.string_types):
+                command = shlex.split(str(command))
+            config['Cmd'] = command
+    
+        if entrypoint is not None:
+            if isinstance(entrypoint, six.string_types):
+                entrypoint = shlex.split(str(entrypoint))
+            config['Entrypoint'] = entrypoint
+    
+        if working_dir is not None:
+            config['WorkingDir'] = working_dir
+        
+        if domainname is not None:
+            config['Domainname'] = domainname
+    
+        if environment is not None:
+            if isinstance(environment, dict):
+                environment = ['{0}={1}'.format(k, v) for k, v in environment.items()]
+            config['Env'] = environment
+    
+        if ports is not None:
+            if isinstance(ports, list):
+                exposed_ports = {}
+                for port in ports:
+                    if isinstance(port, tuple):
+                        port = port[1]
+                    if '/' not in str(port):
+                        port = str(port) + '/tcp'
+                    exposed_ports[str(port)] = {}
+                config['ExposedPorts'] = exposed_ports
+            else:
+                config['ExposedPorts'] = ports
+    
+        if volumes is not None:
+            if isinstance(volumes, six.string_types):
+                volumes = [volumes]
+            config['Volumes'] = dict((v, {}) for v in volumes)
+    
+        if mac_address is not None:
+            config['MacAddress'] = mac_address
+    
+        if labels is not None:
+            config['Labels'] = labels
+    
+        # For API versions < 1.15, these go in the main config
+        if utils.compare_version('1.15', self._version) < 0:
+            if mem_limit is not None:
+                config['Memory'] = mem_limit
+            if memswap_limit is not None:
+                config['MemorySwap'] = memswap_limit
+            if cpu_shares is not None:
+                config['CpuShares'] = cpu_shares
+            if cpuset is not None:
+                config['Cpuset'] = cpuset
+        else:
+            # For API versions >= 1.15, use HostConfig
+            if host_config is not None:
+                config['HostConfig'] = host_config
+            else:
+                # Create host config from legacy parameters
+                host_config_params = {}
+                if mem_limit is not None:
+                    host_config_params['mem_limit'] = mem_limit
+                if memswap_limit is not None:
+                    host_config_params['memswap_limit'] = memswap_limit  
+                if cpu_shares is not None:
+                    host_config_params['cpu_shares'] = cpu_shares
+                if cpuset is not None:
+                    host_config_params['cpuset'] = cpuset
+                if dns is not None:
+                    host_config_params['dns'] = dns
+                if volumes_from is not None:
+                    host_config_params['volumes_from'] = volumes_from
+                if volume_driver is not None:
+                    host_config_params['volume_driver'] = volume_driver
+                
+                if host_config_params:
+                    config['HostConfig'] = self.create_host_config(**host_config_params)
+    
+        return config
 
     def create_container_from_config(self, config, name=None):
         u = self._url("/containers/create")
