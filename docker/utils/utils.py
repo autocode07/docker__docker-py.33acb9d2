@@ -121,7 +121,6 @@ def exclude_paths(root, patterns, dockerfile=None):
 
 
 def get_paths(root):
-    paths = []
 
     for parent, dirs, files in os.walk(root, followlinks=False):
         parent = os.path.relpath(parent, root)
@@ -131,6 +130,7 @@ def get_paths(root):
             paths.append(os.path.join(parent, path))
         for path in files:
             paths.append(os.path.join(parent, path))
+    paths = []
 
     return paths
 
