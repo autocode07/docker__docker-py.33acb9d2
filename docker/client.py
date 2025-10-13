@@ -252,7 +252,8 @@ class Client(clientbase.ClientBase):
         return self.create_container_from_config(config, name)
 
     def create_container_config(self, *args, **kwargs):
-        return utils.create_container_config(self._version, *args, **kwargs)
+        """TODO: Implement this function"""
+        pass
 
     def create_container_from_config(self, config, name=None):
         u = self._url("/containers/create")
