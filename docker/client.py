@@ -479,14 +479,8 @@ class Client(clientbase.ClientBase):
             self._post(u, data=None, params=params))
 
     def import_image_from_image(self, image, repository=None, tag=None):
-        u = self._url("/images/create")
-        params = {
-            'fromImage': image,
-            'repo': repository,
-            'tag': tag
-        }
-        return self._result(
-            self._post(u, data=None, params=params))
+        """TODO: Implement this function"""
+        pass
 
     def info(self):
         return self._result(self._get(self._url("/info")),
