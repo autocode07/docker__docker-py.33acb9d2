@@ -438,150 +438,100 @@ def parse_bytes(s):
     return s
 
 
-def create_host_config(
-    binds=None, port_bindings=None, lxc_conf=None,
-    publish_all_ports=False, links=None, privileged=False,
-    dns=None, dns_search=None, volumes_from=None, network_mode=None,
-    restart_policy=None, cap_add=None, cap_drop=None, devices=None,
-    extra_hosts=None, read_only=None, pid_mode=None, ipc_mode=None,
-    security_opt=None, ulimits=None, log_config=None, mem_limit=None,
-    memswap_limit=None, cgroup_parent=None, version=None
-):
+def create_host_config(binds=None, port_bindings=None, lxc_conf=None,
+    publish_all_ports=False, links=None, privileged=False, dns=None,
+    dns_search=None, volumes_from=None, network_mode=None, restart_policy=
+    None, cap_add=None, cap_drop=None, devices=None, extra_hosts=None,
+    read_only=None, pid_mode=None, ipc_mode=None, security_opt=None,
+    ulimits=None, log_config=None, mem_limit=None, memswap_limit=None,
+    cgroup_parent=None, version=None):
+    
     host_config = {}
-
-    if not version:
-        warnings.warn(
-            'docker.utils.create_host_config() is deprecated. Please use '
-            'Client.create_host_config() instead.'
-        )
-        version = constants.DEFAULT_DOCKER_API_VERSION
-
+    
+    if binds is not None:
+        host_config['Binds'] = convert_volume_binds(binds)
+    
+    if port_bindings is not None:
+        host_config['PortBindings'] = convert_port_bindings(port_bindings)
+    
+    if lxc_conf is not None:
+        host_config['LxcConf'] = lxc_conf
+    
+    if publish_all_ports:
+        host_config['PublishAllPorts'] = publish_all_ports
+    
+    if links is not None:
+        host_config['Links'] = links
+    
+    if privileged:
+        host_config['Privileged'] = privileged
+    
+    if dns is not None:
+        host_config['Dns'] = dns
+    
+    if dns_search is not None:
+        host_config['DnsSearch'] = dns_search
+    
+    if volumes_from is not None:
+        if isinstance(volumes_from, six.string_types):
+            volumes_from = [volumes_from]
+        host_config['VolumesFrom'] = volumes_from
+    
+    if network_mode is not None:
+        host_config['NetworkMode'] = network_mode
+    
+    if restart_policy is not None:
+        host_config['RestartPolicy'] = restart_policy
+    
+    if cap_add is not None:
+        host_config['CapAdd'] = cap_add
+    
+    if cap_drop is not None:
+        host_config['CapDrop'] = cap_drop
+    
+    if devices is not None:
+        host_config['Devices'] = parse_devices(devices)
+    
+    if extra_hosts is not None:
+        host_config['ExtraHosts'] = extra_hosts
+    
+    if read_only is not None:
+        host_config['ReadonlyRootfs'] = read_only
+    
+    if pid_mode is not None:
+        host_config['PidMode'] = pid_mode
+    
+    if ipc_mode is not None:
+        host_config['IpcMode'] = ipc_mode
+    
+    if security_opt is not None:
+        host_config['SecurityOpt'] = security_opt
+    
+    if ulimits is not None:
+        if isinstance(ulimits, list):
+            host_config['Ulimits'] = [ulimit.get_config() if hasattr(ulimit, 'get_config') else ulimit for ulimit in ulimits]
+        else:
+            host_config['Ulimits'] = ulimits
+    
+    if log_config is not None:
+        if hasattr(log_config, 'get_config'):
+            host_config['LogConfig'] = log_config.get_config()
+        else:
+            host_config['LogConfig'] = log_config
+    
     if mem_limit is not None:
         if isinstance(mem_limit, six.string_types):
             mem_limit = parse_bytes(mem_limit)
         host_config['Memory'] = mem_limit
-
+    
     if memswap_limit is not None:
         if isinstance(memswap_limit, six.string_types):
             memswap_limit = parse_bytes(memswap_limit)
         host_config['MemorySwap'] = memswap_limit
-
-    if pid_mode not in (None, 'host'):
-        raise errors.DockerException(
-            'Invalid value for pid param: {0}'.format(pid_mode)
-        )
-    elif pid_mode:
-        host_config['PidMode'] = pid_mode
-
-    if ipc_mode:
-        host_config['IpcMode'] = ipc_mode
-
-    if privileged:
-        host_config['Privileged'] = privileged
-
-    if publish_all_ports:
-        host_config['PublishAllPorts'] = publish_all_ports
-
-    if read_only is not None:
-        host_config['ReadonlyRootfs'] = read_only
-
-    if dns_search:
-        host_config['DnsSearch'] = dns_search
-
-    if network_mode:
-        host_config['NetworkMode'] = network_mode
-    elif network_mode is None and compare_version('1.19', version) > 0:
-        host_config['NetworkMode'] = 'default'
-
-    if restart_policy:
-        host_config['RestartPolicy'] = restart_policy
-
-    if cap_add:
-        host_config['CapAdd'] = cap_add
-
-    if cap_drop:
-        host_config['CapDrop'] = cap_drop
-
-    if devices:
-        host_config['Devices'] = parse_devices(devices)
-
-    if dns is not None:
-        host_config['Dns'] = dns
-
-    if security_opt is not None:
-        if not isinstance(security_opt, list):
-            raise errors.DockerException(
-                'Invalid type for security_opt param: expected list but found'
-                ' {0}'.format(type(security_opt))
-            )
-        host_config['SecurityOpt'] = security_opt
-
-    if volumes_from is not None:
-        if isinstance(volumes_from, six.string_types):
-            volumes_from = volumes_from.split(',')
-        host_config['VolumesFrom'] = volumes_from
-
-    if binds is not None:
-        host_config['Binds'] = convert_volume_binds(binds)
-
-    if port_bindings is not None:
-        host_config['PortBindings'] = convert_port_bindings(
-            port_bindings
-        )
-
-    if extra_hosts is not None:
-        if isinstance(extra_hosts, dict):
-            extra_hosts = [
-                '{0}:{1}'.format(k, v)
-                for k, v in sorted(six.iteritems(extra_hosts))
-            ]
-
-        host_config['ExtraHosts'] = extra_hosts
-
-    if links is not None:
-        if isinstance(links, dict):
-            links = six.iteritems(links)
-
-        formatted_links = [
-            '{0}:{1}'.format(k, v) for k, v in sorted(links)
-        ]
-
-        host_config['Links'] = formatted_links
-
-    if isinstance(lxc_conf, dict):
-        formatted = []
-        for k, v in six.iteritems(lxc_conf):
-            formatted.append({'Key': k, 'Value': str(v)})
-        lxc_conf = formatted
-
-    if lxc_conf is not None:
-        host_config['LxcConf'] = lxc_conf
-
+    
     if cgroup_parent is not None:
         host_config['CgroupParent'] = cgroup_parent
-
-    if ulimits is not None:
-        if not isinstance(ulimits, list):
-            raise errors.DockerException(
-                'Invalid type for ulimits param: expected list but found'
-                ' {0}'.format(type(ulimits))
-            )
-        host_config['Ulimits'] = []
-        for l in ulimits:
-            if not isinstance(l, Ulimit):
-                l = Ulimit(**l)
-            host_config['Ulimits'].append(l)
-
-    if log_config is not None:
-        if not isinstance(log_config, LogConfig):
-            if not isinstance(log_config, dict):
-                raise errors.DockerException(
-                    'Invalid type for log_config param: expected LogConfig but'
-                    ' found {0}'.format(type(log_config))
-                )
-            log_config = LogConfig(**log_config)
-        host_config['LogConfig'] = log_config
-
+    
     return host_config
 
 
