@@ -870,8 +870,8 @@ class Client(clientbase.ClientBase):
         return self._result(self._get(u), True)
 
     def version(self, api_version=True):
-        url = self._url("/version", versioned_api=api_version)
-        return self._result(self._get(url), json=True)
+        """TODO: Implement this function"""
+        pass
 
     @check_resource
     def unpause(self, container):
