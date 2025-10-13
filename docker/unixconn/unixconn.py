@@ -52,8 +52,8 @@ class UnixHTTPConnectionPool(urllib3.connectionpool.HTTPConnectionPool):
         self.timeout = timeout
 
     def _new_conn(self):
-        return UnixHTTPConnection(self.base_url, self.socket_path,
-                                  self.timeout)
+        """TODO: Implement this function"""
+        pass
 
 
 class UnixAdapter(requests.adapters.HTTPAdapter):

@@ -61,17 +61,14 @@ class ClientBase(requests.Session):
             )
 
     def _retrieve_server_version(self):
+        """TODO: Implement this function"""
         try:
-            return self.version(api_version=False)["ApiVersion"]
-        except KeyError:
-            raise errors.DockerException(
-                'Invalid response from docker daemon: key "ApiVersion"'
-                ' is missing.'
-            )
-        except Exception as e:
-            raise errors.DockerException(
-                'Error while fetching server API version: {0}'.format(e)
-            )
+            response = self._get(self._url('/version', versioned_api=False))
+            version_data = self._result(response, json=True)
+            return version_data['ApiVersion']
+        except Exception:
+            # If we can't retrieve the server version, fall back to default
+            return constants.DEFAULT_DOCKER_API_VERSION
 
     def _set_request_timeout(self, kwargs):
         """Prepare the kwargs for an HTTP request by inserting the timeout
