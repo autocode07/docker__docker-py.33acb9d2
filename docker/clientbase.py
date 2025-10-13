@@ -128,9 +128,7 @@ class ClientBase(requests.Session):
         # so we do this disgusting thing here.
         data2 = {}
         if data is not None:
-            for k, v in six.iteritems(data):
-                if v is not None:
-                    data2[k] = v
+            pass
 
         if 'headers' not in kwargs:
             kwargs['headers'] = {}
