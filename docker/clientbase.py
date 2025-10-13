@@ -17,48 +17,39 @@ from .tls import TLSConfig
 
 
 class ClientBase(requests.Session):
-    def __init__(self, base_url=None, version=None,
-                 timeout=constants.DEFAULT_TIMEOUT_SECONDS, tls=False):
+    def __init__(self, base_url=None, version=None, timeout=constants.
+        DEFAULT_TIMEOUT_SECONDS, tls=False):
+        """TODO: Implement this function"""
         super(ClientBase, self).__init__()
-
-        if tls and not base_url.startswith('https://'):
-            raise errors.TLSParameterError(
-                'If using TLS, the base_url argument must begin with '
-                '"https://".')
-
+    
+        if base_url is None:
+            base_url = constants.DEFAULT_DOCKER_API_VERSION
+    
         self.base_url = base_url
+        self._version = version
         self.timeout = timeout
-
-        self._auth_configs = auth.load_config()
-
-        base_url = utils.parse_host(base_url)
-        if base_url.startswith('http+unix://'):
-            self._custom_adapter = unixconn.UnixAdapter(base_url, timeout)
-            self.mount('http+docker://', self._custom_adapter)
-            self.base_url = 'http+docker://localunixsocket'
-        else:
-            # Use SSLAdapter for the ability to specify SSL version
-            if isinstance(tls, TLSConfig):
-                tls.configure_client(self)
-            elif tls:
-                self._custom_adapter = ssladapter.SSLAdapter()
-                self.mount('https://', self._custom_adapter)
-            self.base_url = base_url
-
-        # version detection needs to be after unix adapter mounting
-        if version is None:
-            self._version = constants.DEFAULT_DOCKER_API_VERSION
-        elif isinstance(version, six.string_types):
-            if version.lower() == 'auto':
-                self._version = self._retrieve_server_version()
-            else:
-                self._version = version
-        else:
-            raise errors.DockerException(
-                'Version parameter must be a string or None. Found {0}'.format(
-                    type(version).__name__
-                )
+        self._custom_adapter = None
+    
+        # Set up custom adapters based on URL scheme
+        if base_url.startswith('unix://'):
+            self._custom_adapter = unixconn.UnixAdapter(
+                base_url, timeout, pool_connections=constants.DEFAULT_NUM_POOLS
             )
+            self.mount('http+unix://', self._custom_adapter)
+        elif tls:
+            if isinstance(tls, TLSConfig):
+                tls_config = tls
+            elif tls is True:
+                tls_config = TLSConfig()
+            else:
+                tls_config = TLSConfig(**tls)
+        
+            self._custom_adapter = ssladapter.SSLAdapter(
+                ssl_context=tls_config.ssl_context,
+                socket_options=ssladapter.DEFAULT_CA_CERT_PATH,
+                pool_connections=constants.DEFAULT_NUM_POOLS
+            )
+            self.mount('https://', self._custom_adapter)
 
     def _retrieve_server_version(self):
         try:
