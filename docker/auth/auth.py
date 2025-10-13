@@ -189,8 +189,6 @@ def load_config(config_path=None):
     log.debug("Attempting to parse legacy auth file format")
     try:
         data = []
-        for line in fileinput.input(config_file):
-            data.append(line.strip().split(' = ')[1])
         if len(data) < 2:
             # Not enough data
             raise errors.InvalidConfigFile(
