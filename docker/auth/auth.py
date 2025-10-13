@@ -115,21 +115,8 @@ def parse_auth(entries):
     Returns:
       Authentication registry.
     """
-
-    conf = {}
-    for registry, entry in six.iteritems(entries):
-        username, password = decode_auth(entry['auth'])
-        log.debug(
-            'Found entry (registry={0}, username={1})'
-            .format(repr(registry), repr(username))
-        )
-        conf[registry] = {
-            'username': username,
-            'password': password,
-            'email': entry['email'],
-            'serveraddress': registry,
-        }
-    return conf
+    """TODO: Implement this function"""
+    pass
 
 
 def load_config(config_path=None):

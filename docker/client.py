@@ -179,8 +179,9 @@ class Client(clientbase.ClientBase):
             return match.group(1), output
 
     @check_resource
-    def commit(self, container, repository=None, tag=None, message=None,
-               author=None, conf=None):
+    def commit(self, container, repository=None, tag=None, message=None, author
+        =None, conf=None):
+        """TODO: Implement this function"""
         params = {
             'container': container,
             'repo': repository,
@@ -188,9 +189,15 @@ class Client(clientbase.ClientBase):
             'comment': message,
             'author': author
         }
-        u = self._url("/commit")
-        return self._result(self._post_json(u, data=conf, params=params),
-                            json=True)
+    
+        url = self._url("/commit")
+    
+        if conf is not None:
+            res = self._post_json(url, data=conf, params=params)
+        else:
+            res = self._post(url, params=params)
+    
+        return self._result(res, True)
 
     def containers(self, quiet=False, all=False, trunc=False, latest=False,
                    since=None, before=None, limit=-1, size=False,
