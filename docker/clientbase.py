@@ -243,10 +243,22 @@ class ClientBase(requests.Session):
                 yield line
 
     def _stream_raw_result(self, response):
-        ''' Stream result for TTY-enabled container above API 1.6 '''
+        """ Stream result for TTY-enabled container above API 1.6 """
         self._raise_for_status(response)
-        for out in response.iter_content(chunk_size=1, decode_unicode=True):
-            yield out
+    
+        # Disable timeout on the underlying socket to prevent
+        # Read timed out(s) for long running processes
+        socket = self._get_raw_response_socket(response)
+        if six.PY3:
+            socket._sock.settimeout(None)
+        else:
+            socket.settimeout(None)
+    
+        while True:
+            data = response.raw.read(1024)
+            if not data:
+                break
+            yield data
 
     def _get_result(self, container, stream, res):
         cont = self.inspect_container(container)
