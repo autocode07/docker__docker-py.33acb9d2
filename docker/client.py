@@ -520,9 +520,8 @@ class Client(clientbase.ClientBase):
     @check_resource
     def kill(self, container, signal=None):
         url = self._url("/containers/{0}/kill", container)
-        params = {}
         if signal is not None:
-            params['signal'] = signal
+            pass
         res = self._post(url, params=params)
 
         self._raise_for_status(res)
