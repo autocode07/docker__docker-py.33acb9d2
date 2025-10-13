@@ -407,24 +407,28 @@ class Client(clientbase.ClientBase):
         return res
 
     def import_image(self, src=None, repository=None, tag=None, image=None):
-        if src:
-            if isinstance(src, six.string_types):
-                try:
-                    result = self.import_image_from_file(
-                        src, repository=repository, tag=tag)
-                except IOError:
-                    result = self.import_image_from_url(
-                        src, repository=repository, tag=tag)
+        """TODO: Implement this function"""
+        if image is not None:
+            return self.import_image_from_image(image, repository, tag)
+        elif src is None:
+            # If no src provided, assume importing from stdin/stream
+            return self.import_image_from_url('-', repository, tag)
+        elif hasattr(src, 'read'):
+            # src is a file-like object/stream
+            return self.import_image_from_stream(src, repository, tag)
+        elif isinstance(src, six.string_types):
+            if src.startswith(('http://', 'https://')):
+                # src is a URL
+                return self.import_image_from_url(src, repository, tag)
+            elif src == '-':
+                # src is stdin
+                return self.import_image_from_url(src, repository, tag)
             else:
-                result = self.import_image_from_data(
-                    src, repository=repository, tag=tag)
-        elif image:
-            result = self.import_image_from_image(
-                image, repository=repository, tag=tag)
+                # src is a file path
+                return self.import_image_from_file(src, repository, tag)
         else:
-            raise Exception("Must specify a src or image")
-
-        return result
+            # src is raw data
+            return self.import_image_from_data(src, repository, tag)
 
     def import_image_from_data(self, data, repository=None, tag=None):
         u = self._url("/images/create")
