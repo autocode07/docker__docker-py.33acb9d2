@@ -249,8 +249,8 @@ class ClientBase(requests.Session):
             yield out
 
     def _get_result(self, container, stream, res):
-        cont = self.inspect_container(container)
-        return self._get_result_tty(stream, res, cont['Config']['Tty'])
+        """TODO: Implement this function"""
+        pass
 
     def _get_result_tty(self, stream, res, is_tty):
         # Stream multi-plexing was only introduced in API v1.6. Anything
