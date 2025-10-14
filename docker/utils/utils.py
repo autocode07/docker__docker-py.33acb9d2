@@ -66,19 +66,55 @@ def mkbuildcontext(dockerfile):
     return f
 
 
+import tarfile
+import os
+import fnmatch
+from io import BytesIO
+
 def tar(path, exclude=None, dockerfile=None):
-    f = tempfile.NamedTemporaryFile()
-    t = tarfile.open(mode='w', fileobj=f)
+    """TODO: Implement this function"""
+    if exclude is None:
+        exclude = []
+    
+    # Create a BytesIO buffer to store the tar archive
+    tar_buffer = BytesIO()
+    
+    # Create tar archive
+    with tarfile.open(fileobj=tar_buffer, mode='w') as tar_file:
+        # If dockerfile is specified, add it first
+        if dockerfile and os.path.isfile(dockerfile):
+            tar_file.add(dockerfile, arcname='Dockerfile')
+        
+        # Walk through the directory structure
+        for root, dirs, files in os.walk(path):
+            # Filter out excluded directories
+            dirs[:] = [d for d in dirs if not _should_exclude(os.path.join(root, d), exclude)]
+            
+            for file in files:
+                file_path = os.path.join(root, file)
+                
+                # Skip if file should be excluded
+                if _should_exclude(file_path, exclude):
+                    continue
+                
+                # Skip dockerfile if it was already added
+                if dockerfile and os.path.samefile(file_path, dockerfile):
+                    continue
+                
+                # Calculate archive name (relative to the base path)
+                arcname = os.path.relpath(file_path, path)
+                tar_file.add(file_path, arcname=arcname)
+    
+    # Reset buffer position to beginning
+    tar_buffer.seek(0)
+    return tar_buffer
 
-    root = os.path.abspath(path)
-    exclude = exclude or []
-
-    for path in sorted(exclude_paths(root, exclude, dockerfile=dockerfile)):
-        t.add(os.path.join(root, path), arcname=path, recursive=False)
-
-    t.close()
-    f.seek(0)
-    return f
+def _should_exclude(file_path, exclude_patterns):
+    """Helper function to check if a file should be excluded based on patterns"""
+    for pattern in exclude_patterns:
+        if fnmatch.fnmatch(file_path, pattern) or fnmatch.fnmatch(os.path.basename(file_path), pattern):
+            return True
+    return False
 
 
 def exclude_paths(root, patterns, dockerfile=None):
