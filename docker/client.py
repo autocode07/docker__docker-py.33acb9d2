@@ -280,25 +280,18 @@ class Client(clientbase.ClientBase):
         )
 
     def events(self, since=None, until=None, filters=None, decode=None):
-        if isinstance(since, datetime):
-            since = utils.datetime_to_timestamp(since)
-
-        if isinstance(until, datetime):
-            until = utils.datetime_to_timestamp(until)
-
+        """TODO: Implement this function"""
+        params = {}
+        if since is not None:
+            params['since'] = since
+        if until is not None:
+            params['until'] = until
         if filters:
-            filters = utils.convert_filters(filters)
-
-        params = {
-            'since': since,
-            'until': until,
-            'filters': filters
-        }
-
-        return self._stream_helper(
-            self.get(self._url('/events'), params=params, stream=True),
-            decode=decode
-        )
+            params['filters'] = utils.convert_filters(filters)
+    
+        url = self._url("/events")
+        response = self._get(url, params=params, stream=True)
+        return self._stream_helper(response, decode=decode)
 
     @check_resource
     def exec_create(self, container, cmd, stdout=True, stderr=True, tty=False,
